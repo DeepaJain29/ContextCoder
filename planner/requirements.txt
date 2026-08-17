@@ -1,0 +1,8 @@
+# Requirements for the planner module.
+pyyaml>=6.0
+pytest>=7.0
+
+# Only required if using --backend hf (HFPlannerBackend / Phi-3 Mini).
+# RuleBasedPlannerBackend needs none of these.
+transformers>=4.40.0
+torch>=2.1.0

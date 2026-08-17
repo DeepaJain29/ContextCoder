@@ -1,0 +1,8 @@
+# Requirements for the generator module.
+pyyaml>=6.0
+pytest>=7.0
+
+# Only required if using --backend hf (HFGeneratorBackend / Qwen2.5-Coder).
+# RuleBasedGeneratorBackend needs none of these.
+transformers>=4.40.0
+torch>=2.1.0

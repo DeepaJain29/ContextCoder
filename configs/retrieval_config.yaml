@@ -1,0 +1,5 @@
+retrieval:
+  top_k_per_query: 5
+  max_total_results: 8
+  exclude_target: true
+  score_threshold: null   # e.g. 0.2 to drop weak matches; null = no threshold

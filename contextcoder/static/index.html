@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ContextCoder</title>
+  <style>
+    :root { --bg:#0f1115; --panel:#171a21; --border:#2a2e38; --text:#e6e8ee; --muted:#9aa2b1; --accent:#6ea8fe; --warn:#e0a53f; }
+    * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--text); font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    header { display:flex; align-items:center; gap:14px; padding:16px 24px; border-bottom:1px solid var(--border); } .logo { width:50px; max-height:50px; object-fit:contain; } h1 { margin:0; font-size:18px; } header p { color:var(--muted); margin:4px 0 0; font-size:13px; }
+    main { max-width:980px; margin:auto; padding:24px; } .query-box { display:flex; gap:8px; margin-bottom:12px; } input,select { min-width:0; padding:12px 14px; border:1px solid var(--border); border-radius:8px; background:var(--panel); color:var(--text); font:inherit; } input { flex:1; } select { width:126px; }
+    button { padding:12px 20px; border:0; border-radius:8px; background:var(--accent); color:#0b0d11; font-weight:700; cursor:pointer; } button:disabled { cursor:wait; opacity:.6; } @media (max-width:600px) { .query-box { flex-wrap:wrap; } input { flex-basis:100%; } }
+    .hint,.empty { color:var(--muted); font-size:13px; margin:0 0 20px; } .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:14px; } .change { border-color:var(--warn); }
+    .card-header { display:flex; justify-content:space-between; gap:16px; align-items:baseline; margin-bottom:7px; } .qname { font-weight:700; word-break:break-word; } .score { color:var(--accent); white-space:nowrap; } .path,.summary { color:var(--muted); font-size:12px; margin:5px 0; word-break:break-word; } .review-list { margin:8px 0 0; padding-left:18px; color:var(--muted); font-size:12px; } .review-list li { margin:4px 0; }
+    pre { background:#0b0d11; border:1px solid var(--border); border-radius:6px; padding:12px; overflow:auto; font-size:12px; line-height:1.45; margin:12px 0 0; } .label { color:var(--warn); font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; margin-top:12px; } .note { color:var(--muted); margin-top:12px; line-height:1.4; }
+  </style>
+</head>
+<body>
+  <header><img class="logo" src="/assets/iiit-logo" alt="IIIT logo"><div><h1>ContextCoder</h1><p>Search the repository using real BGE embeddings. Source snippets come from the indexed repository.</p></div></header>
+  <main>
+    <form class="query-box" id="query-form"><input id="query" autocomplete="off" autofocus placeholder="e.g. how do I send a POST request?" aria-label="Code question"><select id="top-k" aria-label="Number of retrieval results"><option value="3">3 results</option><option value="5" selected>5 results</option><option value="10">10 results</option><option value="15">15 results</option><option value="20">20 results</option></select><button id="ask" type="submit">Search</button></form>
+    <p class="hint">For a change request, ContextCoder generates a replacement for the highest-ranked source block and lists related files to review. It never applies changes automatically.</p>
+    <div id="results" aria-live="polite"></div>
+  </main>
+  <script>
+    const form=document.querySelector('#query-form'), input=document.querySelector('#query'), topK=document.querySelector('#top-k'), button=document.querySelector('#ask'), results=document.querySelector('#results');
+    const esc=value=>String(value??'').replace(/[&<>]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[char]));
+    function card(item) { return `<article class="card"><div class="card-header"><span class="qname">${esc(item.qualified_name)}</span><span class="score">${esc(item.score)}</span></div><div class="path">${esc(item.display_path)}</div><div class="summary">${esc(item.summary)}</div><pre><code>${esc(item.code)}</code></pre></article>`; }
+    function change(item) {
+      const generatedBlock = item.generation_available
+        ? `<div class="label">Generated replacement — replace with this</div><pre><code>${esc(item.generated_code)}</code></pre>`
+        : `<div class="label">Generated replacement — unavailable</div><p class="empty">No real code-generation backend is configured (current backend: ${esc(item.generator_backend)}).</p>`;
+      return `<article class="card change">
+        <div class="qname">Suggested change</div>
+        <div class="path">${esc(item.requested_change)}</div>
+        <div class="path">${esc(item.file_path)} — ${esc(item.qualified_name)}</div>
+        <div class="label">Original code — find this</div>
+        <pre><code>${esc(item.original_code)}</code></pre>
+        ${generatedBlock}
+        <p class="note">${esc(item.instructions)}</p>
+        <div class="label">Verify</div>
+        <pre><code>${esc(item.verification_command)}</code></pre>
+        <div class="label">Retrieved files to review</div>
+        <ul class="review-list">${(item.files_to_review||[]).map(file=>`<li>${esc(file.file_path)} — ${esc(file.qualified_name)} (${esc(file.score)})</li>`).join('')}</ul>
+      </article>`;
+    }
+    form.addEventListener('submit', async event => { event.preventDefault(); const query=input.value.trim(); if (!query) return; button.disabled=true; results.innerHTML='<p class="empty">Searching the BGE index…</p>'; try { const response=await fetch('/api/query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,top_k:Number(topK.value)})}); const data=await response.json(); if (!response.ok || data.error) throw new Error(data.error||'Request failed.'); const rendered=[]; if(data.change) rendered.push(change(data.change)); rendered.push(...(data.results||[]).map(card)); results.innerHTML=rendered.length?rendered.join(''):'<p class="empty">No matches found.</p>'; } catch(error) { results.innerHTML=`<p class="empty">${esc(error.message)}</p>`; } finally { button.disabled=false; } });
+  </script>
+</body>
+</html>

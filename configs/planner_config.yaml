@@ -1,0 +1,19 @@
+# Configuration for the ContextCoder planning stage.
+# Loaded via contextcoder.planner.load_planner_config().
+
+planner:
+  # HuggingFace model id used by HFPlannerBackend.
+  model_name: "microsoft/Phi-3-mini-4k-instruct"
+
+  max_new_tokens_plan: 150
+  max_new_tokens_apis: 100
+  temperature: 0.0        # 0.0 = greedy/deterministic decoding
+  batch_size: 4
+  device: "auto"          # "cuda" | "cpu" | "auto"
+
+  # Predicted API-need lines beyond this count are dropped.
+  max_api_needs: 5
+
+  # current_file context longer than this (characters) is truncated,
+  # keeping the tail (closest to the target function).
+  max_current_file_chars: 3000

@@ -1,0 +1,8 @@
+generator:
+  model_name: "Qwen/Qwen2.5-Coder-7B-Instruct"
+  num_candidates: 5
+  max_new_tokens: 512
+  temperature: 0.7        # > 0 needed for distinct candidates across samples
+  device: "auto"          # "cuda" | "cpu" | "auto"
+  max_retrieved_apis: 8
+  max_current_file_chars: 3000

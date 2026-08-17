@@ -1,0 +1,28 @@
+# Configuration for the ContextCoder parsing stage.
+# Loaded via contextcoder.parser.load_parser_config().
+
+parser:
+  include_extensions:
+    - ".py"
+
+  exclude_dirs:
+    - ".git"
+    - ".venv"
+    - "venv"
+    - "__pycache__"
+    - "node_modules"
+    - "build"
+    - "dist"
+    - ".mypy_cache"
+    - ".pytest_cache"
+    - "site-packages"
+    - "tests"          # exclude test files from the API index by default
+
+  # Files larger than this are skipped (bytes).
+  max_file_size_bytes: 1000000
+
+  # Whether to include single-underscore "private" functions/methods
+  # as candidate APIs. Dunder methods are always included.
+  include_private: true
+
+  min_docstring_len_for_summary: 0

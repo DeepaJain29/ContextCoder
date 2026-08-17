@@ -1,0 +1,18 @@
+# Configuration for the ContextCoder summarization stage.
+# Loaded via contextcoder.summarizer.load_summarizer_config().
+
+summarizer:
+  # HuggingFace model id used by HFSummarizerBackend.
+  # SmolLM2 is small enough to run summarization cheaply/locally.
+  model_name: "HuggingFaceTB/SmolLM2-360M-Instruct"
+
+  max_new_tokens: 80
+  temperature: 0.0        # 0.0 = greedy/deterministic decoding
+  batch_size: 8
+  device: "auto"          # "cuda" | "cpu" | "auto"
+
+  # Source longer than this (characters) is truncated before prompting.
+  max_source_chars: 4000
+
+  # Skip regenerating a summary if the cached source hash is unchanged.
+  skip_if_no_change: true

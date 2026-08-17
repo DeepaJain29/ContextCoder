@@ -1,0 +1,10 @@
+# Requirements for the embeddings module.
+pyyaml>=6.0
+pytest>=7.0
+numpy>=1.24
+faiss-cpu>=1.7.4
+
+# Only required if using --backend bge (SentenceTransformerBackend / BGE).
+# OfflineHashingBackend needs none of these.
+sentence-transformers>=2.6.0
+torch>=2.1.0

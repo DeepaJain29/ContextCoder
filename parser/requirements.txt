@@ -1,0 +1,5 @@
+# Requirements for the parser module.
+# (Only stdlib `ast` is used for parsing itself; PyYAML is needed for
+# optional YAML config loading, pytest for the test suite.)
+pyyaml>=6.0
+pytest>=7.0

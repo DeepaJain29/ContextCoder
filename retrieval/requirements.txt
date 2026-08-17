@@ -1,0 +1,5 @@
+# Requirements for the retrieval module.
+# No new dependencies beyond parser/summarizer/embeddings/planner —
+# this module is pure orchestration logic over FaissIndexBuilder.
+pyyaml>=6.0
+pytest>=7.0
